@@ -1,0 +1,171 @@
+# ==========================================================
+# MINI AI PROJECT
+# STUDENT ELIGIBILITY USING FIRST-ORDER LOGIC
+# LOGICAL INFERENCE AND AI REASONING
+# ==========================================================
+
+# STEP 1: CREATE STUDENT DATABASE
+
+students = {
+    "Rahul": {
+        "attendance": 85,
+        "assignments": True,
+        "fees_paid": True
+    },
+
+    "Priya": {
+        "attendance": 65,
+        "assignments": True,
+        "fees_paid": True
+    },
+
+    "Amit": {
+        "attendance": 90,
+        "assignments": False,
+        "fees_paid": True
+    },
+
+    "Sneha": {
+        "attendance": 80,
+        "assignments": True,
+        "fees_paid": False
+    },
+
+    "Arjun": {
+        "attendance": 75,
+        "assignments": True,
+        "fees_paid": True
+    }
+}
+
+
+# STEP 2: DEFINE FIRST-ORDER LOGIC RULES
+
+# Rule 1:
+# A student is eligible if attendance >= 75
+
+def attendance_eligible(student):
+    return students[student]["attendance"] >= 75
+
+
+# Rule 2:
+# A student must complete all assignments
+
+def assignment_eligible(student):
+    return students[student]["assignments"] == True
+
+
+# Rule 3:
+# A student must pay fees
+
+def fee_eligible(student):
+    return students[student]["fees_paid"] == True
+
+
+# Rule 4:
+# Overall eligibility requires all three conditions
+
+def exam_eligible(student):
+
+    return (
+        attendance_eligible(student)
+        and assignment_eligible(student)
+        and fee_eligible(student)
+    )
+
+
+# STEP 3: PERFORM LOGICAL INFERENCE
+
+print("==========================================")
+print(" STUDENT ELIGIBILITY REASONING SYSTEM")
+print("==========================================")
+
+print("\nSTUDENT ELIGIBILITY RESULTS:\n")
+
+for student in students:
+
+    print("Student Name:", student)
+
+    print("Attendance:", students[student]["attendance"], "%")
+
+    print("Assignments Completed:",
+          students[student]["assignments"])
+
+    print("Fees Paid:", students[student]["fees_paid"])
+
+    print("\nLogical Reasoning:")
+
+    if attendance_eligible(student):
+        print("1. Attendance Condition: TRUE")
+    else:
+        print("1. Attendance Condition: FALSE")
+
+    if assignment_eligible(student):
+        print("2. Assignment Condition: TRUE")
+    else:
+        print("2. Assignment Condition: FALSE")
+
+    if fee_eligible(student):
+        print("3. Fee Condition: TRUE")
+    else:
+        print("3. Fee Condition: FALSE")
+
+    # Final inference
+
+    if exam_eligible(student):
+        print("\nCONCLUSION: ELIGIBLE FOR EXAMINATION")
+    else:
+        print("\nCONCLUSION: NOT ELIGIBLE FOR EXAMINATION")
+
+    print("------------------------------------------")
+
+
+# STEP 4: DISPLAY FINAL SUMMARY
+
+eligible_students = []
+not_eligible_students = []
+
+for student in students:
+
+    if exam_eligible(student):
+        eligible_students.append(student)
+
+    else:
+        not_eligible_students.append(student)
+
+
+print("\n========== FINAL SUMMARY ==========")
+
+print("Eligible Students:", eligible_students)
+
+print("Not Eligible Students:", not_eligible_students)
+
+
+# STEP 5: LOGICAL INFERENCE EXAMPLE
+
+print("\n========== LOGICAL INFERENCE ==========")
+
+print("Knowledge Base:")
+
+print("1. Attendance must be >= 75%.")
+
+print("2. Assignments must be completed.")
+
+print("3. Fees must be paid.")
+
+print("4. If all conditions are TRUE, student is eligible.")
+
+print("\nDerived Conclusion:")
+
+for student in students:
+
+    if exam_eligible(student):
+
+        print(student, "is eligible for the examination.")
+
+    else:
+
+        print(student, "is not eligible for the examination.")
+
+
+print("\nAI LOGICAL REASONING COMPLETED SUCCESSFULLY!")
