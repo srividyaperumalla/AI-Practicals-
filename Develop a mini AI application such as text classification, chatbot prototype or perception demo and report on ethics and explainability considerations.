@@ -1,0 +1,198 @@
+# ==============================================
+# MINI AI APPLICATION
+# AI TEXT SENTIMENT CLASSIFICATION
+# Ethics and Explainability
+# ==============================================
+
+# STEP 1: IMPORT LIBRARIES
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+
+# STEP 2: CREATE TRAINING DATASET
+
+texts = [
+    "I love this product",
+    "This is an amazing experience",
+    "The service is excellent",
+    "I am very happy",
+    "This movie is wonderful",
+    "I enjoyed this application",
+    "The product is fantastic",
+    "Very good quality",
+    "I like this service",
+    "This is the best experience",
+    "I hate this product",
+    "This is a terrible experience",
+    "The service is very bad",
+    "I am very disappointed",
+    "This movie is boring",
+    "I dislike this application",
+    "The product is horrible",
+    "Very poor quality",
+    "I hate this service",
+    "This is the worst experience"
+]
+
+labels = [
+    "Positive", "Positive", "Positive", "Positive",
+    "Positive", "Positive", "Positive", "Positive",
+    "Positive", "Positive",
+    "Negative", "Negative", "Negative", "Negative",
+    "Negative", "Negative", "Negative", "Negative",
+    "Negative", "Negative"
+]
+
+data = pd.DataFrame({
+    "Text": texts,
+    "Sentiment": labels
+})
+
+print("TRAINING DATASET")
+print(data)
+
+
+# STEP 3: CREATE AND TRAIN AI MODEL
+
+model = Pipeline([
+    ("tfidf", TfidfVectorizer()),
+    ("classifier", LogisticRegression())
+])
+
+model.fit(texts, labels)
+
+print("\nAI MODEL TRAINED SUCCESSFULLY!")
+
+
+# STEP 4: TAKE USER INPUT
+
+print("\n================================")
+print("AI TEXT SENTIMENT CLASSIFIER")
+print("================================")
+
+user_text = input("\nEnter a sentence: ")
+
+if user_text.strip() == "":
+    print("Please enter valid text.")
+
+else:
+
+    # STEP 5: PREDICT SENTIMENT
+
+    prediction = model.predict([user_text])[0]
+
+    probabilities = model.predict_proba([user_text])[0]
+
+    confidence = max(probabilities) * 100
+
+    print("\n----- PREDICTION RESULT -----")
+
+    print("Input Text:", user_text)
+
+    print("Predicted Sentiment:", prediction)
+
+    print("Confidence:", round(confidence, 2), "%")
+
+    if prediction == "Positive":
+        print("Result: POSITIVE SENTIMENT 😊")
+    else:
+        print("Result: NEGATIVE SENTIMENT 😞")
+
+
+    # STEP 6: EXPLAINABLE AI
+
+    print("\n----- EXPLAINABLE AI -----")
+
+    vectorizer = model.named_steps["tfidf"]
+
+    classifier = model.named_steps["classifier"]
+
+    vector = vectorizer.transform([user_text])
+
+    features = vectorizer.get_feature_names_out()
+
+    contributions = vector.multiply(
+        classifier.coef_[0]
+    ).toarray()[0]
+
+    important_words = []
+
+    for i in range(len(features)):
+
+        if contributions[i] != 0:
+
+            important_words.append(
+                (features[i], contributions[i])
+            )
+
+    important_words.sort(
+        key=lambda x: abs(x[1]),
+        reverse=True
+    )
+
+    if important_words:
+
+        print("Important words influencing prediction:")
+
+        for word, score in important_words[:5]:
+
+            if score > 0:
+                print(word, "-> Supports Positive sentiment")
+
+            else:
+                print(word, "-> Supports Negative sentiment")
+
+    else:
+        print("No known training words found.")
+
+
+    # STEP 7: DISPLAY DATASET GRAPH
+
+    print("\n----- SENTIMENT GRAPH -----")
+
+    sentiment_counts = data["Sentiment"].value_counts()
+
+    plt.bar(
+        sentiment_counts.index,
+        sentiment_counts.values
+    )
+
+    plt.title("AI Sentiment Classification")
+    plt.xlabel("Sentiment")
+    plt.ylabel("Number of Sentences")
+
+    plt.show()
+
+
+# STEP 8: ETHICS AND RESPONSIBLE AI
+
+print("\n================================")
+print("AI ETHICS AND RESPONSIBILITY")
+print("================================")
+
+print("""
+1. PRIVACY:
+   User input should not be stored or shared unnecessarily.
+
+2. FAIRNESS:
+   The model should be trained using diverse text samples.
+
+3. TRANSPARENCY:
+   Users can see the prediction and confidence score.
+
+4. ACCOUNTABILITY:
+   Human judgment should be used for important decisions.
+
+5. EXPLAINABILITY:
+   Important words influencing predictions are displayed.
+
+6. RELIABILITY:
+   The model should be tested with different sentences.
+""")
+
+print("\nPROJECT COMPLETED SUCCESSFULLY!")
