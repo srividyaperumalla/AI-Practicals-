@@ -1,0 +1,186 @@
+# =====================================================
+# AI MINI PROJECT
+# BLOCKS WORLD USING STRIPS / GOAL-STACK PLANNING
+# =====================================================
+
+# STEP 1: INITIAL STATE
+
+initial_state = {
+    ("ON", "A", "TABLE"),
+    ("ON", "B", "TABLE"),
+    ("ON", "C", "A"),
+    ("CLEAR", "B"),
+    ("CLEAR", "C"),
+    ("ARMEMPTY",)
+}
+
+# STEP 2: GOAL STATE
+
+goal_state = {
+    ("ON", "A", "B"),
+    ("ON", "B", "C"),
+    ("ON", "C", "TABLE")
+}
+
+
+# STEP 3: DISPLAY STATES
+
+print("INITIAL STATE:")
+for fact in sorted(initial_state):
+    print(fact)
+
+print("\nGOAL STATE:")
+for fact in sorted(goal_state):
+    print(fact)
+
+
+# STEP 4: STRIPS ACTION DEFINITIONS
+
+actions = {
+    "PICKUP": {
+        "preconditions": [
+            ("ON", "A", "TABLE"),
+            ("CLEAR", "A"),
+            ("ARMEMPTY",)
+        ],
+        "add": [
+            ("HOLDING", "A",)
+        ],
+        "delete": [
+            ("ON", "A", "TABLE"),
+            ("CLEAR", "A"),
+            ("ARMEMPTY",)
+        ]
+    }
+}
+
+
+# STEP 5: GENERAL ACTION FUNCTIONS
+
+def pickup(block, state):
+
+    if ( "ON", block, "TABLE") in state and \
+       ("CLEAR", block) in state and \
+       ("ARMEMPTY",) in state:
+
+        state.remove(("ON", block, "TABLE"))
+        state.remove(("CLEAR", block))
+        state.remove(("ARMEMPTY",))
+
+        state.add(("HOLDING", block))
+
+        return True
+
+    return False
+
+
+def putdown(block, state):
+
+    if ("HOLDING", block) in state:
+
+        state.remove(("HOLDING", block))
+
+        state.add(("ON", block, "TABLE"))
+        state.add(("CLEAR", block))
+        state.add(("ARMEMPTY",))
+
+        return True
+
+    return False
+
+
+def stack(block1, block2, state):
+
+    if ("HOLDING", block1) in state and \
+       ("CLEAR", block2) in state:
+
+        state.remove(("HOLDING", block1))
+        state.remove(("CLEAR", block2))
+
+        state.add(("ON", block1, block2))
+        state.add(("CLEAR", block1))
+        state.add(("ARMEMPTY",))
+
+        return True
+
+    return False
+
+
+def unstack(block1, block2, state):
+
+    if ("ON", block1, block2) in state and \
+       ("CLEAR", block1) in state and \
+       ("ARMEMPTY",) in state:
+
+        state.remove(("ON", block1, block2))
+        state.remove(("CLEAR", block1))
+        state.remove(("ARMEMPTY",))
+
+        state.add(("HOLDING", block1))
+        state.add(("CLEAR", block2))
+
+        return True
+
+    return False
+
+
+# STEP 6: PLANNING PROCESS
+
+state = set(initial_state)
+
+plan = []
+
+print("\n----- AI PLANNING PROCESS -----")
+
+# Move C from A to TABLE
+if unstack("C", "A", state):
+    plan.append("UNSTACK(C, A)")
+
+if putdown("C", state):
+    plan.append("PUTDOWN(C)")
+
+# Move A from TABLE onto B
+if pickup("A", state):
+    plan.append("PICKUP(A)")
+
+if stack("A", "B", state):
+    plan.append("STACK(A, B)")
+
+# Move B from TABLE onto C
+if pickup("B", state):
+    plan.append("PICKUP(B)")
+
+if stack("B", "C", state):
+    plan.append("STACK(B, C)")
+
+
+# STEP 7: DISPLAY FINAL PLAN
+
+print("\nGENERATED ACTION PLAN:")
+
+for i, action in enumerate(plan, 1):
+    print(f"Step {i}: {action}")
+
+
+# STEP 8: DISPLAY FINAL STATE
+
+print("\nFINAL STATE:")
+
+for fact in sorted(state):
+    print(fact)
+
+
+# STEP 9: CHECK GOAL
+
+print("\n----- GOAL VERIFICATION -----")
+
+if goal_state.issubset(state):
+    print("SUCCESS: All goal conditions are achieved!")
+else:
+    print("FAILURE: Goal conditions are not achieved.")
+
+
+# STEP 10: CONCLUSION
+
+print("\nPROJECT COMPLETED SUCCESSFULLY!")
+print("STRIPS-based Blocks World Planning implemented.")
