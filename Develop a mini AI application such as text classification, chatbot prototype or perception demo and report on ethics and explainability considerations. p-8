@@ -1,0 +1,142 @@
+import streamlit as st
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+# Training Dataset
+texts = [
+    "I love this product",
+    "This is an amazing experience",
+    "The service is excellent",
+    "I am very happy",
+    "This movie is wonderful",
+    "I enjoyed this application",
+    "The product is fantastic",
+    "Very good quality",
+    "I like this service",
+    "This is the best experience",
+    "I hate this product",
+    "This is a terrible experience",
+    "The service is very bad",
+    "I am very disappointed",
+    "This movie is boring",
+    "I dislike this application",
+    "The product is horrible",
+    "Very poor quality",
+    "I hate this service",
+    "This is the worst experience"
+]
+
+labels = [
+    "Positive", "Positive", "Positive", "Positive",
+    "Positive", "Positive", "Positive", "Positive",
+    "Positive", "Positive",
+    "Negative", "Negative", "Negative", "Negative",
+    "Negative", "Negative", "Negative", "Negative",
+    "Negative", "Negative"
+]
+
+# Create and train AI model
+model = Pipeline([
+    ("tfidf", TfidfVectorizer()),
+    ("classifier", LogisticRegression())
+])
+
+model.fit(texts, labels)
+
+# Application Interface
+st.title("AI Text Sentiment Classifier")
+
+st.write(
+    "Enter a sentence below to identify "
+    "whether its sentiment is Positive or Negative."
+)
+
+# User Input
+user_text = st.text_area("Enter your text here:")
+
+# Prediction Button
+if st.button("Analyze Text"):
+
+    if user_text.strip() == "":
+        st.warning("Please enter some text.")
+
+    else:
+        # Predict sentiment
+        prediction = model.predict([user_text])[0]
+
+        # Prediction probability
+        probabilities = model.predict_proba([user_text])[0]
+
+        confidence = max(probabilities) * 100
+
+        # Display result
+        st.subheader("Prediction Result")
+
+        if prediction == "Positive":
+            st.success("Positive Sentiment 😊")
+        else:
+            st.error("Negative Sentiment 😞")
+
+        st.write(f"Confidence: {confidence:.2f}%")
+
+        # Explainability
+        st.subheader("Explainable AI")
+
+        vectorizer = model.named_steps["tfidf"]
+        classifier = model.named_steps["classifier"]
+
+        vector = vectorizer.transform([user_text])
+
+        feature_names = vectorizer.get_feature_names_out()
+
+        contributions = vector.multiply(
+            classifier.coef_[0]
+        ).toarray()[0]
+
+        # Find important words
+        important_words = [
+            (feature_names[i], contributions[i])
+            for i in range(len(feature_names))
+            if contributions[i] != 0
+        ]
+
+        important_words.sort(
+            key=lambda x: abs(x[1]),
+            reverse=True
+        )
+
+        st.write("Important words influencing the prediction:")
+
+        if important_words:
+            for word, score in important_words[:5]:
+                if score > 0:
+                    st.write(f"🟢 {word} - Supports Positive sentiment")
+                else:
+                    st.write(f"🔴 {word} - Supports Negative sentiment")
+        else:
+            st.write("No known training words were found.")
+
+        st.info(
+            "Note: This is a demonstration model. "
+            "Its predictions may not always be correct."
+        )
+
+# Ethics Section
+st.subheader("AI Ethics and Responsible Use")
+
+st.write("""
+1. Privacy: User-entered text should not be stored or shared.
+
+2. Fairness: The model should be tested with different
+types of sentences to reduce bias.
+
+3. Transparency: The application displays its prediction
+and confidence score.
+
+4. Accountability: Human judgment should be used
+when predictions affect important decisions.
+
+5. Explainability: Important words influencing the
+prediction are displayed to the user.
+""")
