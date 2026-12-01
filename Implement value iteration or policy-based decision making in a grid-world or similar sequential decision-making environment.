@@ -1,0 +1,234 @@
+# ==========================================================
+# MINI AI PROJECT
+# GRID WORLD USING VALUE ITERATION
+# ==========================================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# STEP 1: CREATE GRID WORLD
+
+rows = 4
+cols = 4
+
+# Start and Goal positions
+start = (0, 0)
+goal = (3, 3)
+
+# Obstacles
+obstacles = [(1, 1), (2, 1)]
+
+# Rewards
+goal_reward = 10
+step_reward = -1
+obstacle_reward = -10
+
+# Discount factor
+gamma = 0.9
+
+# Actions
+actions = {
+    "UP": (-1, 0),
+    "DOWN": (1, 0),
+    "LEFT": (0, -1),
+    "RIGHT": (0, 1)
+}
+
+# STEP 2: INITIALIZE VALUE TABLE
+
+V = np.zeros((rows, cols))
+
+# STEP 3: DEFINE ENVIRONMENT
+
+def get_next_state(state, action):
+
+    row, col = state
+
+    dr, dc = actions[action]
+
+    new_row = row + dr
+    new_col = col + dc
+
+    # Check grid boundaries
+    if (new_row < 0 or new_row >= rows or
+            new_col < 0 or new_col >= cols):
+        return state
+
+    return (new_row, new_col)
+
+
+def get_reward(state):
+
+    if state == goal:
+        return goal_reward
+
+    if state in obstacles:
+        return obstacle_reward
+
+    return step_reward
+
+
+# STEP 4: VALUE ITERATION ALGORITHM
+
+def value_iteration():
+
+    global V
+
+    theta = 0.001
+    iteration = 0
+
+    while True:
+
+        delta = 0
+
+        new_V = V.copy()
+
+        for r in range(rows):
+            for c in range(cols):
+
+                state = (r, c)
+
+                if state == goal:
+                    continue
+
+                if state in obstacles:
+                    continue
+
+                values = []
+
+                for action in actions:
+
+                    next_state = get_next_state(state, action)
+
+                    reward = get_reward(next_state)
+
+                    value = reward + gamma * V[next_state]
+
+                    values.append(value)
+
+                new_V[r, c] = max(values)
+
+                delta = max(
+                    delta,
+                    abs(new_V[r, c] - V[r, c])
+                )
+
+        V = new_V
+
+        iteration += 1
+
+        if delta < theta:
+            break
+
+    print("Value Iteration Completed!")
+    print("Total Iterations:", iteration)
+
+
+# STEP 5: EXECUTE VALUE ITERATION
+
+value_iteration()
+
+
+# STEP 6: GENERATE OPTIMAL POLICY
+
+policy = np.empty((rows, cols), dtype=object)
+
+for r in range(rows):
+    for c in range(cols):
+
+        state = (r, c)
+
+        if state == goal:
+            policy[r, c] = "GOAL"
+            continue
+
+        if state in obstacles:
+            policy[r, c] = "BLOCK"
+            continue
+
+        best_action = None
+        best_value = float("-inf")
+
+        for action in actions:
+
+            next_state = get_next_state(state, action)
+
+            reward = get_reward(next_state)
+
+            value = reward + gamma * V[next_state]
+
+            if value > best_value:
+                best_value = value
+                best_action = action
+
+        policy[r, c] = best_action
+
+
+# STEP 7: DISPLAY VALUE TABLE
+
+print("\nVALUE TABLE:")
+
+print(np.round(V, 2))
+
+
+# STEP 8: DISPLAY OPTIMAL POLICY
+
+print("\nOPTIMAL POLICY:")
+
+for row in policy:
+    print(" | ".join(row))
+
+
+# STEP 9: VISUALIZE GRID WORLD
+
+plt.figure(figsize=(7, 7))
+
+plt.imshow(V, cmap="coolwarm")
+
+plt.colorbar(label="State Value")
+
+for r in range(rows):
+    for c in range(cols):
+
+        state = (r, c)
+
+        if state == start:
+            text = "START"
+        elif state == goal:
+            text = "GOAL"
+        elif state in obstacles:
+            text = "BLOCK"
+        else:
+            text = policy[r, c]
+
+        plt.text(
+            c, r,
+            text + "\n" + str(round(V[r, c], 1)),
+            ha="center",
+            va="center",
+            color="black",
+            fontsize=9
+        )
+
+plt.title("Grid World - Value Iteration")
+plt.xlabel("Columns")
+plt.ylabel("Rows")
+
+plt.xticks(range(cols))
+plt.yticks(range(rows))
+plt.grid()
+
+plt.show()
+
+
+# STEP 10: DISPLAY RESULT
+
+print("\nFINAL RESULT")
+
+print("Starting Position:", start)
+print("Goal Position:", goal)
+print("Obstacles:", obstacles)
+
+print("\nOptimal Policy Generated Successfully!")
+
+print("AI Agent learns the best actions to reach the goal.")
